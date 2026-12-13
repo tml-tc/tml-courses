@@ -16,6 +16,7 @@
     ? SITE.defaultSemester : SITE.semesters[0].id);
 
   const state = {
+    navOpen: (() => { try { return sessionStorage.getItem("tml-nav-open") === "1"; } catch (e) { return false; } })(),
     semester: defaultSemester(),
     tab: "table",
     courseId: null,
@@ -137,7 +138,20 @@
       a.setAttribute("aria-current", a.classList.contains("active") ? "page" : "false");
     });
 
+    // The course page list under Course Details opens and closes with each click on Course Details
+    const detailsLink = document.querySelector('.nav-item[data-tab="courses"]');
+    if (!detailsLink.dataset.toggle) {
+      detailsLink.dataset.toggle = "1";
+      detailsLink.addEventListener("click", e => {
+        state.navOpen = !state.navOpen;
+        try { sessionStorage.setItem("tml-nav-open", state.navOpen ? "1" : ""); } catch (err) { /* storage blocked */ }
+        if (state.tab === "courses" && !state.courseId) { e.preventDefault(); renderSidebar(); }
+      });
+    }
     const featured = courses().filter(hasPage);
+    $("#featuredNav").classList.toggle("collapsed", !state.navOpen);
+    detailsLink.setAttribute("aria-expanded", state.navOpen && featured.length ? "true" : "false");
+    detailsLink.classList.toggle("open", !!state.navOpen);
     $("#featuredNav").innerHTML = featured.length
       ? `<div class="sub-label">Course pages</div>` + featured.map(c =>
           `<a href="${link("courses", c.id)}" class="${state.courseId === c.id ? "active" : ""}">${esc(c.code)} · ${esc(c.title)}</a>`

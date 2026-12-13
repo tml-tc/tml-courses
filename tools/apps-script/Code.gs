@@ -484,6 +484,7 @@ function writeReadme_() {
     '',
     '# Before you finish',
     'TML site > Check the sheet lists anything the site cannot read.',
+    'If a change does not show on the site, choose TML site > Sync syllabi and photos now, then reload the site.',
     'Do not rename tabs or the column names in row 1. Sheets asks before anyone changes them.',
   ];
   sh.clear();
