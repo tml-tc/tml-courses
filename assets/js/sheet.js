@@ -165,8 +165,11 @@
         let location = clean(r["Location"]);
         if (location.toUpperCase() === "ONLINE ONLINE") location = "Online";
 
-        // Syllabus: a link typed in the course tab wins. Then this semester's file in the Syllabi folder
-        // (exact section, or the only file for a one-section course). Then last year's file for the same term.
+        // Syllabus order:
+        //   1. a course website typed in the course tab (not a Drive or Docs file), always
+        //   2. this semester's file in the Syllabi folder (exact section, or the only file for a one-section course)
+        //   3. a Drive or Docs link typed in the course tab (a stand-in until this semester's file is in the folder)
+        //   4. last year's file for the same term, labeled with its semester
         const pickSyllabus = (semId, lenient) => {
           const forCode = syllabi.filter(s => clean(s["Semester id"]) === semId && normCode(s["Course code"]) === code && clean(s["Section"]) !== "?");
           let found = forCode.find(s => sections.includes(padSection(clean(s["Section"]))));
@@ -177,14 +180,17 @@
           }
           return found;
         };
-        const typed = clean(r["Syllabus link (optional)"]);
-        let syllabusUrl = /^https?:/i.test(typed) ? typed : "";
+        const typed = /^https?:/i.test(clean(r["Syllabus link (optional)"])) ? clean(r["Syllabus link (optional)"]) : "";
+        const typedIsDriveFile = /^https?:\/\/(drive|docs)\.google\.com\//i.test(typed);
+        let syllabusUrl = "";
         let syllabusLabel = "";
-        if (!syllabusUrl) {
+        if (typed && !typedIsDriveFile) syllabusUrl = typed;
+        else {
           const now = pickSyllabus(sem.id, false);
           const prev = lastYearOf(sem.id);
-          const old = !now && prev ? pickSyllabus(prev.id, true) : null;
+          const old = !now && !typed && prev ? pickSyllabus(prev.id, true) : null;
           if (now) syllabusUrl = clean(now["Link"]);
+          else if (typed) syllabusUrl = typed;
           else if (old) { syllabusUrl = clean(old["Link"]); syllabusLabel = `${prev.label} syllabus`; }
         }
 

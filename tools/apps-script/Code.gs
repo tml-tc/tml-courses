@@ -475,7 +475,7 @@ function writeReadme_() {
     'Linked automatically every night from the Syllabi folder (Syllabi > AY 26-27 > Fall 2026). Name files like F26_MSTU 4083.001.pdf.',
     'The section number after the dot is needed only when a course has several sections. Files must be shared as Anyone with the link.',
     'Until a course has a syllabus for the new semester, the site shows last year\'s syllabus for the same term and says which semester it is from.',
-    'A link typed in the Syllabus link column of a semester tab is used before the Syllabi folder (for example a course website).',
+    'Syllabus link column of a semester tab: a course website typed there is always used. A Drive file typed there is used until that semester\'s syllabus is in the Syllabi folder.',
     'TML site > Sync syllabi and photos now runs the same update right away.',
     '',
     '# Course pages',
