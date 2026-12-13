@@ -214,8 +214,9 @@
         const titleKey = course.title.toLowerCase().replace(/^iss:\s*/, "");
         const matches = pages.filter(p => {
           if (normCode(p["Course code"]) !== code) return false;
-          const who = clean(p["Instructor"]).toLowerCase();
-          if (who && !lowerInstr.includes(who)) return false;
+          // the Instructor cell may hold several names, e.g. "Daoquan Li / Yiran Du / Iva Li"
+          const who = clean(p["Instructor"]).toLowerCase().split(/\s*(?:\/|,|;|\n|\band\b)\s*/).filter(Boolean);
+          if (who.length && !who.some(w => lowerInstr.includes(w))) return false;
           const t = clean(p["Course title (special topics only)"]).toLowerCase().replace(/^iss:\s*/, "");
           if (t && !titleKey.includes(t) && !t.includes(titleKey)) return false;
           return true;
