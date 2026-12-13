@@ -371,3 +371,173 @@ body.is-preview .sidebar, body.is-preview .topbar { top: var(--preview-h, 52px);
   .strip-btn.prev { left: -6px; }
   .strip-btn.next { right: -6px; }
 }
+
+/* =====================================================================
+   TC theme: colors and type aligned with the Teachers College site
+   (navy, cream, royal blue; square buttons; condensed caps for buttons and labels).
+   The sidebar keeps the original fonts.
+   Structure is unchanged; delete this block to return to the earlier look.
+   ===================================================================== */
+:root {
+  --navy: #111b61;
+  --navy-2: #26338a;
+  --band: #fcf3cf;
+  --cream: #fcf3cf;
+  --cream-2: #fefaea;
+  --blue: #335abc;
+  --gold: #e9b13a;
+  --terra: #c27a57;
+
+  --ink: var(--navy);
+  --ink-2: var(--navy-2);
+  --paper: #ffffff;
+  --card: #ffffff;
+  --text: #1c1f33;
+  --muted: #565b74;
+  --line: #dfe0ea;
+  --accent: var(--blue);
+  --accent-soft: #e8eefa;
+  --radius: 0px;
+  --gutter: 44px;
+
+  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans: "Libre Franklin", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --label: "Barlow Condensed", "Arial Narrow", "Liberation Sans Narrow", sans-serif;
+}
+
+body { font-size: 15.5px; }
+a { color: var(--blue); text-underline-offset: 2px; }
+
+/* type */
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; color: var(--navy); letter-spacing: -0.015em; }
+h1 { font-size: clamp(34px, 4.2vw, 52px); line-height: 1.04; }
+h2 { font-size: 30px; line-height: 1.12; }
+h3 { font-size: 20px; line-height: 1.2; }
+.eyebrow { font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: .14em; color: var(--navy); }
+.lede { color: var(--text); }
+
+/* sidebar */
+.sidebar {
+  background: var(--navy); color: #e3e6f3;
+  /* the sidebar keeps the original system fonts */
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-family: var(--sans);
+}
+.brand-mark { border-radius: 0; color: var(--navy); }
+
+.brand-sub { color: #b9bfdc; }
+.brand-sub a { color: #fff; border-bottom-color: var(--gold); }
+.semester-picker { color: #b9bfdc; }
+.semester-picker select { border-radius: 0; border-color: #3b4690; background-color: #1a2570; font-family: var(--sans); }
+.nav-item { border-radius: 0; color: #e8eaf5; }
+.nav-item:hover { background: rgba(255,255,255,.08); }
+.nav-item.active { background: var(--band); color: var(--navy); }
+.nav-sub { border-left-color: #3b4690; }
+.nav-sub a { color: #c9cde6; border-radius: 0; }
+.nav-sub a.active { background: rgba(252,243,207,.14); color: #fff; box-shadow: inset 3px 0 0 var(--band); }
+.nav-sub .sub-label { color: #9097c4; }
+.sidebar-foot { color: #9aa0c8; }
+.sidebar-foot a { color: #fff; text-decoration-color: var(--gold); }
+
+/* page header: the cream band of the TC site */
+.page-head {
+  background: var(--band); margin: -40px calc(-1 * var(--gutter)) 28px; padding: 40px var(--gutter) 30px;
+}
+.page-head h1 { margin-top: 8px; }
+/* Course Table keeps a white header; the cream band stays on the Course Details pages */
+.page-head.plain { background: transparent; padding-bottom: 6px; }
+.page-head .lede { max-width: 72ch; }
+
+/* toolbar, search, filters */
+.search { border-radius: 0; border-color: #c9cbdb; }
+.search:focus-within { border-color: var(--navy); box-shadow: 0 0 0 3px var(--cream); }
+.chip { border-radius: 0; font-family: var(--label); font-size: 15px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 5px 12px; border-color: #c9cbdb; }
+.chip:hover { border-color: var(--navy); }
+.chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); }
+.select-sm { border-radius: 0; border-color: #c9cbdb; }
+
+/* table */
+.table-wrap { border: 0; border-top: 3px solid var(--navy); border-radius: 0; }
+.courses th { background: var(--cream-2); color: var(--navy); font-family: var(--label); font-size: 15px; font-weight: 600; letter-spacing: .06em; border-bottom: 1px solid #e8dfb5; }
+.courses th[aria-sort] .arrow { color: var(--navy); }
+.courses tbody tr:hover { background: #fffcf1; }
+.code { color: var(--navy); }
+.title-cell a { color: var(--navy); }
+.title-cell a:hover { color: var(--blue); }
+.flag { border-radius: 0; background: var(--accent-soft); color: var(--blue); }
+a.flag:hover { background: var(--blue); color: #fff; }
+.badge { border-radius: 0; font-family: var(--label); font-size: 14px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; }
+.badge.in-person { background: var(--cream); color: var(--navy); }
+.badge.online { background: var(--accent-soft); color: var(--blue); }
+.badge.hybrid { background: #f6e4da; color: #8f4a2a; }
+.badge.tba { background: #eeeef3; color: #5b5f73; }
+
+/* course cards */
+.group-title { font-family: var(--label); font-size: 16px; font-weight: 600; letter-spacing: .1em; color: var(--navy); }
+.course-card { border-radius: 0; border-color: var(--line); border-top: 3px solid var(--navy); }
+.course-card:hover { transform: none; box-shadow: 0 8px 22px rgba(17,27,97,.10); border-color: var(--line); border-top-color: var(--gold); }
+.course-card .thumb.placeholder { background: var(--cream-2); color: var(--navy); font-weight: 600; }
+.course-card .meta { font-family: var(--label); font-size: 14px; letter-spacing: .04em; color: var(--muted); }
+.course-card .ttl { font-weight: 600; font-size: 20px; color: var(--navy); }
+.compact-list { border-radius: 0; border-top: 3px solid var(--navy); }
+.compact-list a:hover { background: var(--cream-2); }
+
+/* course page hero */
+/* the yellow band starts at the top of the page, with the breadcrumbs inside it */
+.crumbs { background: var(--band); margin: -40px calc(-1 * var(--gutter)) 0; padding: 26px var(--gutter) 18px; color: var(--navy); }
+.crumbs a { color: var(--navy); }
+.crumbs + :not(.hero) { margin-top: 26px; }
+.hero {
+  background: var(--band); margin: 0 calc(-1 * var(--gutter)); padding: 6px var(--gutter) 36px;
+}
+.hero-cover { box-shadow: none; border-radius: 0; }
+.tagline { font-size: 21px; color: var(--navy); }
+.fact { background: #fff; border: 0; border-radius: 0; }
+.fact dt { font-family: var(--label); font-size: 13px; font-weight: 600; letter-spacing: .1em; color: var(--navy); }
+.fact dd { color: var(--text); }
+
+/* buttons: square, outlined, condensed caps */
+.btn {
+  border-radius: 0; border: 1.5px solid var(--navy); padding: 9px 18px;
+  font-family: var(--label); font-size: 17px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+}
+.btn.primary { background: var(--navy); color: #fff; }
+.btn.primary:hover { background: var(--blue); border-color: var(--blue); }
+.btn.ghost { color: var(--navy); }
+.btn.ghost:hover { background: var(--cream); }
+
+/* sections */
+.block > h2 { padding-top: 14px; border-top: 2px solid var(--navy); }
+.highlight { background: transparent; border: 0; border-top: 2px solid var(--navy); padding: 14px 2px 4px; }
+.highlight::before { font-family: var(--label); font-size: 15px; font-weight: 600; letter-spacing: .08em; color: var(--blue); }
+.highlight h3 { font-size: 21px; }
+.highlight p { color: var(--text); font-size: 15px; }
+.story { background: var(--cream-2); border: 0; border-radius: 0; }
+.story h3 { font-size: 22px; }
+.photo-strip .photo-btn { border-radius: 0; }
+.strip-btn { border-radius: 0; }
+.flyer img { border-radius: 0; }
+.note { background: var(--cream-2); border-color: #e8dfb5; border-radius: 0; }
+
+/* editing screens */
+.edit-block, .edit-dialog-box { border-radius: 0; }
+.edit-block { border-top: 3px solid var(--navy); }
+.edit-block input[type="text"], .edit-block textarea, .edit-dialog-box input { border-radius: 0; }
+.edit-hl { border-radius: 0; background: var(--cream-2); }
+.dropzone { border-radius: 0; background: var(--cream-2); }
+.editor-actions { background: linear-gradient(to top, #fff 75%, rgba(255,255,255,0)); }
+.edit-link:hover { color: var(--blue); }
+
+/* loading */
+.spinner { border-top-color: var(--navy); }
+
+@media (max-width: 860px) {
+  :root { --gutter: 18px; }
+  .page-head { margin-top: -24px; padding-top: 28px; }
+  .crumbs { margin-top: -24px; padding-top: 18px; }
+  .topbar { background: var(--navy); }
+  .topbar-title { font-weight: 600; }
+  .table-wrap { border-top: 0; }
+  .courses tbody tr { border-top: 3px solid var(--navy); }
+}

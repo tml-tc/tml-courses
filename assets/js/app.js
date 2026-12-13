@@ -198,7 +198,7 @@
     document.title = `${semesterLabel(state.semester)} Course Table | ${SITE.title}`;
 
     view.innerHTML = `
-      <div class="page-head">
+      <div class="page-head plain">
         <div class="eyebrow">${eyebrow(state.semester)}</div>
         <h1>Course Table</h1>
         <p class="lede">All MSTU courses offered this semester. Select a course to see its description, highlights, student stories, and syllabus when available.</p>
