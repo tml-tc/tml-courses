@@ -162,7 +162,7 @@
           <div>
             <div class="eyebrow">Editing · ${esc(course.code)}</div>
             <h1>${esc(course.title)}</h1>
-            <p class="muted">Preview shows the page with your changes in a new tab. Nothing is published until you press Save, and then it shows on the site right away. Course times, rooms, and the description come from the registrar and are not edited here.</p>
+            <p class="muted">Preview shows the page with your changes in a new tab. Nothing is published until you press Save, and then it shows on the site right away. Course times, rooms, and the description are kept in the course Sheet and are not edited here. To fix them, email Jooeun or Catherine.</p>
           </div>
         </div>
 
