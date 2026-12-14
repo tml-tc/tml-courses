@@ -480,6 +480,7 @@
       $("#editPage").addEventListener("click", () => window.MSTU.editor.open(c, {
         view,
         semester: state.semester,
+        semesterLabel: semesterLabel(state.semester),
         onCancel: () => { renderCourse(id); window.scrollTo(0, 0); },
         onSaved: async () => {
           await window.MSTU.loadFromSheet({ fresh: true, timeout: 30000 });
@@ -560,6 +561,11 @@
       window.MSTU.catalogs = clone(op.catalogs);
       window.MSTU.details = clone(op.details);
       (window.MSTU.details[draft.semester] = window.MSTU.details[draft.semester] || {})[draft.courseKey] = draft.details;
+      if (draft.syllabus) {
+        const cat = window.MSTU.catalogs[draft.semester];
+        const pc = cat && cat.courses.find(x => x.id === draft.courseId);
+        if (pc) { pc.syllabusUrl = draft.syllabus.url; pc.syllabusLabel = draft.syllabus.label; }
+      }
       window.MSTU.fromSheet = true;
       window.MSTU.previewMode = true;
       document.body.classList.add("is-preview");

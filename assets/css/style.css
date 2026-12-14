@@ -309,6 +309,11 @@ a.flag:hover { background: var(--accent); color: #fff; }
   position: sticky; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: 10px;
   margin-top: 18px; padding: 14px 0; background: linear-gradient(to top, var(--paper) 75%, rgba(246,245,241,0));
 }
+.edit-now { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.edit-now a { font-weight: 600; }
+.edit-now.error { color: #b42318; }
+.edit-block input[type="url"] { width: 100%; font: 15px/1.45 var(--sans); color: var(--text); text-transform: none; letter-spacing: 0; font-weight: 400; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.edit-block input[type="url"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .edit-status { margin-right: auto; font-size: 14px; color: var(--muted); }
 .edit-status.error { color: #b42318; }
 .edit-status.pending { color: #b54708; font-weight: 600; }
@@ -523,7 +528,7 @@ a.flag:hover { background: var(--blue); color: #fff; }
 /* editing screens */
 .edit-block, .edit-dialog-box { border-radius: 0; }
 .edit-block { border-top: 3px solid var(--navy); }
-.edit-block input[type="text"], .edit-block textarea, .edit-dialog-box input { border-radius: 0; }
+.edit-block input[type="text"], .edit-block input[type="url"], .edit-block textarea, .edit-dialog-box input { border-radius: 0; }
 .edit-hl { border-radius: 0; background: var(--cream-2); }
 .dropzone { border-radius: 0; background: var(--cream-2); }
 .editor-actions { background: linear-gradient(to top, #fff 75%, rgba(255,255,255,0)); }

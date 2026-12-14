@@ -254,8 +254,11 @@ function addSemester() {
 
   // Syllabus links belong to one semester; the new semester's syllabi link from the Syllabi folder
   const cHead = copy.getRange(1, 1, 1, copy.getLastColumn()).getDisplayValues()[0];
-  const sylCol = cHead.findIndex(h => /^Syllabus link/i.test(String(h).trim()));
-  if (sylCol !== -1 && copy.getLastRow() > 1) copy.getRange(2, sylCol + 1, copy.getLastRow() - 1, 1).clearContent();
+  cHead.forEach((h, i) => {
+    if (/^Syllabus (link|set on site)/i.test(String(h).trim()) && copy.getLastRow() > 1) {
+      copy.getRange(2, i + 1, copy.getLastRow() - 1, 1).clearContent();
+    }
+  });
 
   // New row in Semesters, hidden from the site until Show is ticked
   const n = lastDataRow_(semSh, 2) + 1;
@@ -476,6 +479,7 @@ function writeReadme_() {
     'The section number after the dot is needed only when a course has several sections. Files must be shared as Anyone with the link.',
     'Until a course has a syllabus for the new semester, the site shows last year\'s syllabus for the same term and says which semester it is from.',
     'Syllabus link column of a semester tab: a course website typed there is always used. A Drive file typed there is used until that semester\'s syllabus is in the Syllabi folder.',
+    'Faculty can also add a syllabus link with Edit this page. It goes into the Syllabus link column, with the date in Syllabus set on site, and is used before any other syllabus for that semester. Clear both cells to go back to the Syllabi folder file.',
     'TML site > Sync syllabi and photos now runs the same update right away.',
     '',
     '# Course pages',
@@ -660,9 +664,16 @@ function handleSave_(req) {
   const lowerInstr = instructors.map(n => String(n).toLowerCase());
   const title = String(req.title || '').replace(/^iss:\s*/i, '').trim();
   const isSpecialTopic = /^iss:/i.test(String(req.title || ''));
-  const page = req.page || {};
   const tz = Session.getScriptTimeZone();
   const now = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm:ss');
+
+  // 0. Syllabus link for one semester, written to that semester's course tab
+  if (req.syllabus) saveSyllabusLink_(code, req.syllabus, now, instructors[0] || '');
+  if (!req.page) {
+    CacheService.getScriptCache().remove('site-json');
+    return { ok: true };
+  }
+  const page = req.page;
 
   // 1. Pages: update the newest ticked row for this course and instructor, or add one
   const pages = sheet_('Pages');
@@ -734,6 +745,55 @@ function handleSave_(req) {
 
   CacheService.getScriptCache().remove('site-json');
   return { ok: true };
+}
+
+/* Syllabus link added with Edit this page: goes into the Syllabus link column of the semester's course tab,
+   with the date in "Syllabus set on site" so the site uses it before any other syllabus for that semester.
+   An empty link clears both cells, and the site goes back to the Syllabi folder. */
+function saveSyllabusLink_(code, syl, now, who) {
+  const semId = String(syl.semester || '').trim();
+  const link = String(syl.link || '').trim();
+  if (link && !/^https?:\/\/\S+\.\S+$/i.test(link)) throw new Error('The syllabus link should start with https://.');
+  if (link.length > 1000) throw new Error('The syllabus link is too long.');
+  const pad = x => (/^\d{1,2}$/.test(x) ? ('00' + x).slice(-3) : x);
+  const want = (syl.sections || []).map(x => pad(String(x).trim())).filter(Boolean);
+
+  const semRow = readTable_('Semesters').find(r => String(r['Semester id']).trim() === semId);
+  if (!semRow) throw new Error('Unknown semester.');
+  const tabName = String(semRow['Course tab'] || '').trim() || semId;
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(tabName);
+  if (!sh) throw new Error('Could not find the ' + tabName + ' tab.');
+  const values = sh.getDataRange().getValues();
+  const head = values[0].map(h => String(h).trim());
+  const codeCol = head.indexOf('Course Code');
+  const secCol = head.indexOf('Section');
+  const linkCol = head.findIndex(h => /^Syllabus link/i.test(h));
+  if (codeCol === -1 || linkCol === -1) throw new Error('The ' + tabName + ' tab has no Syllabus link column.');
+  let pinCol = head.indexOf('Syllabus set on site');
+  if (pinCol === -1) {
+    pinCol = head.length;
+    const cell = sh.getRange(1, pinCol + 1);
+    sh.getRange(1, linkCol + 1).copyTo(cell, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+    cell.setValue('Syllabus set on site');
+  }
+  const normCode = v => String(v).replace(/\s+/g, ' ').trim().toUpperCase().replace(/^([A-Z]{4})\s*(\d{4})$/, '$1 $2');
+  const hits = [];
+  for (let i = 1; i < values.length; i++) {
+    if (normCode(values[i][codeCol]) !== code) continue;
+    const secs = secCol === -1 ? [] : String(values[i][secCol]).split(/[\/\n,;]+/).map(x => pad(x.trim())).filter(Boolean);
+    if (want.length && secs.length && !secs.some(x => want.indexOf(x) !== -1)) continue;
+    hits.push(i + 1);
+  }
+  if (!hits.length) throw new Error('Could not find ' + code + ' in the ' + tabName + ' tab.');
+
+  const hist = sheet_('History');
+  if (hist.getLastRow() === 0) hist.appendRow(['Saved', 'Course code', 'Instructor', 'Previous version']);
+  hits.forEach(r => {
+    const before = String(sh.getRange(r, linkCol + 1).getValue() || '');
+    hist.appendRow([now, code, who, 'Syllabus link for ' + semId + ' (row ' + r + '): ' + (before || '(empty)')]);
+    sh.getRange(r, linkCol + 1).setValue(link);
+    sh.getRange(r, pinCol + 1).setNumberFormat('@').setValue(link ? now : '');
+  });
 }
 
 /* ------------------------------------------------------------------ helpers */

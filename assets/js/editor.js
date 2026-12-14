@@ -141,10 +141,16 @@
       flyer: base.flyer ? Object.assign({}, base.flyer) : null,
       flyerNew: null,                 // {file, url, isPdf}
       flyerChanged: false,
+      pageDirty: false,
+      sylChanged: false,
       dirty: false,
       saving: false,
     };
     const hl = [0, 1, 2, 3, 4].map(i => base.highlights[i] || { title: "", text: "" });
+    const sylEdit = course.syllabusEdit || { typed: "", source: "", fallback: { url: "", label: "", source: "" } };
+    const semLabel = opts.semesterLabel || opts.semester;
+    const secs = course.sections || [];
+    const forWhat = secs.length > 1 ? `${semLabel}, sections ${secs.join(", ")}` : secs.length ? `${semLabel}, section ${secs[0]}` : semLabel;
 
     // Render into a fresh element so its listeners go away with it when the page re-renders
     view.innerHTML = `<div class="editor-root"></div>`;
@@ -159,6 +165,13 @@
             <p class="muted">Preview shows the page with your changes in a new tab. Nothing is published until you press Save, and then it shows on the site right away. Course times, rooms, and the description come from the registrar and are not edited here.</p>
           </div>
         </div>
+
+        <section class="edit-block">
+          <h2>Syllabus for ${esc(semLabel)}</h2>
+          <p class="muted">Paste a link to your syllabus: a Google Drive file shared as Anyone with the link, or a course website. It is used only for ${esc(forWhat)}, and it replaces any other syllabus for this semester. The rest of this page is shared across semesters.</p>
+          <label>Syllabus link<input type="url" id="edSyllabus" value="${esc(sylEdit.typed)}" maxlength="1000" placeholder="https://drive.google.com/..." autocomplete="off" spellcheck="false"></label>
+          <p class="edit-now" id="edSylNow"></p>
+        </section>
 
         <section class="edit-block">
           <h2>Tagline</h2>
@@ -233,11 +246,47 @@
       el.classList.toggle("error", kind === true || kind === "error");
       el.classList.toggle("pending", kind === "pending");
     };
-    const markDirty = () => {
+    const markDirty = kind => {
       st.dirty = true;
+      if (kind === "syllabus") st.sylChanged = true; else st.pageDirty = true;
       if (!st.saving) status("Not saved yet. Press Save to publish your changes.", "pending");
     };
-    root.addEventListener("input", markDirty);
+    root.addEventListener("input", e => markDirty(e.target.id === "edSyllabus" ? "syllabus" : "page"));
+
+    // Syllabus: what visitors see now, and what they will see after Save
+    const sylLink = () => {
+      let v = ($("#edSyllabus").value || "").trim();
+      if (v && !/^[a-z][a-z0-9+.-]*:/i.test(v) && /^[\w-]+(\.[\w-]+)+(\/|$)/.test(v)) v = "https://" + v;
+      return v;
+    };
+    const sylOk = v => !v || /^https?:\/\/[^\s]+\.[^\s]+$/i.test(v);
+    const openLink = url => url ? ` <a href="${esc(url)}" target="_blank" rel="noopener">Open</a>` : "";
+    const describe = (src, url, label) => {
+      if (src === "site" || src === "website") return `the link above.${openLink(url)}`;
+      if (src === "stand-in") return `the link above, until the ${esc(semLabel)} syllabus is in the TML Syllabi folder.${openLink(url)}`;
+      if (src === "folder") return `the ${esc(semLabel)} syllabus from the TML Syllabi folder.${openLink(url)}`;
+      if (src === "last-year") return `the ${esc(label.replace(/ syllabus$/, ""))} syllabus, because there is no ${esc(semLabel)} syllabus yet.${openLink(url)}`;
+      return "";
+    };
+    function drawSylNow() {
+      const el = $("#edSylNow");
+      const v = sylLink();
+      el.classList.remove("error");
+      if (!st.sylChanged || v === sylEdit.typed) {
+        const now = describe(sylEdit.source, course.syllabusUrl, course.syllabusLabel || "");
+        el.innerHTML = now ? `On the site now: ${now}` : "No syllabus on the site yet.";
+      } else if (v && !sylOk(v)) {
+        el.textContent = "This does not look like a link. It should start with https://";
+        el.classList.add("error");
+      } else if (v) {
+        el.innerHTML = `After you save, the site shows this link for ${esc(forWhat)}.`;
+      } else {
+        const f = sylEdit.fallback;
+        el.innerHTML = f.url ? `After you save, the site shows ${describe(f.source, f.url, f.label)}` : "After you save, this course has no syllabus on the site.";
+      }
+    }
+    $("#edSyllabus").addEventListener("input", () => { st.sylChanged = true; drawSylNow(); });
+    drawSylNow();
 
     function drawPhotos() {
       const items = st.photos.map((p, i) => `
@@ -322,7 +371,12 @@
           d.flyer = { image: f.url || f.src };
         }
       }
-      return { semester: opts.semester, courseKey: course.key, courseId: course.id, details: d };
+      let syllabus = null;
+      if (st.sylChanged && sylOk(sylLink())) {
+        const v = sylLink();
+        syllabus = v ? { url: v, label: "" } : { url: sylEdit.fallback.url, label: sylEdit.fallback.label };
+      }
+      return { semester: opts.semester, courseKey: course.key, courseId: course.id, details: d, syllabus };
     }
     window.MSTU.editor.previewData = draft;
     $("#edPreview").addEventListener("click", () => {
@@ -349,6 +403,12 @@
         const p = await askPasscode();
         if (!p) return;
       }
+      const sylValue = sylLink();
+      if (st.sylChanged && !sylOk(sylValue)) {
+        status("The syllabus link should start with https://. Fix it or clear the box, then press Save.", true);
+        $("#edSyllabus").focus();
+        return;
+      }
       st.saving = true;
       const btn = $("#edSave"); btn.disabled = true;
       const who = { passcode: getPass(), code: course.code, instructors: course.instructors, title: course.title };
@@ -370,9 +430,14 @@
         if (st.flyerChanged) flyer = { link: st.flyerNew ? await send(st.flyerNew.file, "flyer") : "" };
 
         status("Saving…");
+        // A course with page text always sends it (unchanged text is saved as is), so a site file pushed
+        // before the new Apps Script is deployed can never blank a page. Without page text, a syllabus-only
+        // save adds no empty Pages row.
+        const sendPage = st.pageDirty || !st.sylChanged || !!base.hasPage;
         await post(Object.assign({
           action: "save",
-          page: {
+          syllabus: st.sylChanged && sylValue !== sylEdit.typed ? { semester: opts.semester, sections: course.sections || [], link: sylValue } : null,
+          page: !sendPage ? null : {
             tagline: $("#edTagline").value,
             highlights: [0, 1, 2, 3, 4].map(i => ({ title: root.querySelector(`[data-hl-title="${i}"]`).value, text: root.querySelector(`[data-hl-text="${i}"]`).value })),
             storyTitle: $("#edStoryTitle").value,

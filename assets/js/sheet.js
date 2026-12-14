@@ -166,7 +166,8 @@
         if (location.toUpperCase() === "ONLINE ONLINE") location = "Online";
 
         // Syllabus order:
-        //   1. a course website typed in the course tab (not a Drive or Docs file), always
+        //   1. a link typed in the course tab that is a course website (not a Drive or Docs file),
+        //      or any link added with Edit this page (the date is in "Syllabus set on site"), always
         //   2. this semester's file in the Syllabi folder (exact section, or the only file for a one-section course)
         //   3. a Drive or Docs link typed in the course tab (a stand-in until this semester's file is in the folder)
         //   4. last year's file for the same term, labeled with its semester
@@ -182,17 +183,21 @@
         };
         const typed = /^https?:/i.test(clean(r["Syllabus link (optional)"])) ? clean(r["Syllabus link (optional)"]) : "";
         const typedIsDriveFile = /^https?:\/\/(drive|docs)\.google\.com\//i.test(typed);
-        let syllabusUrl = "";
-        let syllabusLabel = "";
-        if (typed && !typedIsDriveFile) syllabusUrl = typed;
-        else {
-          const now = pickSyllabus(sem.id, false);
-          const prev = lastYearOf(sem.id);
-          const old = !now && !typed && prev ? pickSyllabus(prev.id, true) : null;
-          if (now) syllabusUrl = clean(now["Link"]);
-          else if (typed) syllabusUrl = typed;
-          else if (old) { syllabusUrl = clean(old["Link"]); syllabusLabel = `${prev.label} syllabus`; }
-        }
+        const pinned = !!typed && clean(r["Syllabus set on site"]) !== "";
+        // What shows when the typed link is left out: this semester's folder file, then last year's
+        const now = pickSyllabus(sem.id, false);
+        const prev = lastYearOf(sem.id);
+        const old = !now && prev ? pickSyllabus(prev.id, true) : null;
+        const fallback = now ? { url: clean(now["Link"]), label: "", source: "folder" }
+          : old ? { url: clean(old["Link"]), label: `${prev.label} syllabus`, source: "last-year" }
+          : { url: "", label: "", source: "" };
+        let syl;
+        if (typed && (pinned || !typedIsDriveFile)) syl = { url: typed, label: "", source: pinned ? "site" : "website" };
+        else if (now) syl = fallback;
+        else if (typed) syl = { url: typed, label: "", source: "stand-in" };
+        else syl = fallback;
+        const syllabusUrl = syl.url;
+        const syllabusLabel = syl.label;
 
         const course = {
           id, key: `${code}-${first}`, code, sections,
@@ -206,6 +211,8 @@
           description: clean(String(r["Description"] || "").replace(/\r/g, "")),
           syllabusUrl,
           syllabusLabel,
+          // for the editor: the link in the course tab, where the shown syllabus comes from, and what shows without the link
+          syllabusEdit: { typed: clean(r["Syllabus link (optional)"]), source: syl.source, fallback },
         };
         list.push(course);
 
@@ -236,6 +243,7 @@
 
         // what the on-page editor starts from (links exactly as stored in the sheet)
         course.edit = {
+          hasPage: !!page,
           tagline: page ? clean(page["Tagline"]) : "",
           highlights: [1, 2, 3, 4, 5].map(i => ({ title: page ? clean(page[`Highlight ${i} title`]) : "", text: page ? clean(page[`Highlight ${i} text`]) : "" })),
           storyTitle: page ? clean(page["Story title"]) : "",
