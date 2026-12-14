@@ -193,7 +193,11 @@ function syncPhotos_() {
         const isImage = mime.indexOf('image/') === 0;
         const isPdf = mime === 'application/pdf';
         if (!isImage && !isPdf) continue;
-        const type = /^cover[-_ ]/i.test(f.getName()) ? 'cover' : (isPdf || /flyer/i.test(f.getName())) ? 'flyer' : 'photo';
+        // flyer in the name makes the flyer (image or PDF); cover- at the start makes the cover (image).
+        // Any other PDF, such as a syllabus left in the folder, is skipped.
+        const isFlyer = /flyer/i.test(f.getName());
+        if (isPdf && !isFlyer) continue;
+        const type = isImage && /^cover[-_ ]/i.test(f.getName()) ? 'cover' : isFlyer ? 'flyer' : 'photo';
         const link = isImage ? 'https://drive.google.com/thumbnail?id=' + f.getId() + '&sz=w1600' : f.getUrl();
         const show = link in prevShow ? prevShow[link] : CONFIG.NEW_PHOTOS_VISIBLE;
         found.push({ 'Show': show, 'Course code': code, 'Instructor (optional)': hint, 'Type': type,
@@ -635,7 +639,12 @@ function handleUpload_(req) {
   if (!req.data) throw new Error('No file.');
   const kind = ['photo', 'cover', 'flyer'].indexOf(req.kind) !== -1 ? req.kind : 'photo';
   const prefix = kind === 'photo' ? '' : kind + '-';
-  const safe = String(req.name || 'upload').replace(/[^A-Za-z0-9._ -]/g, '_').slice(-80);
+  let safe = String(req.name || 'upload').replace(/[^A-Za-z0-9._ -]/g, '_').slice(-80);
+  // a class photo must not be named like a flyer or a cover, or the nightly sync would sort it there
+  if (kind === 'photo' && (/flyer/i.test(safe) || /^cover[-_ ]/i.test(safe))) {
+    const ext = (safe.match(/\.[A-Za-z0-9]{1,5}$/) || [''])[0];
+    safe = 'photo-' + Date.now() + ext;
+  }
   const blob = Utilities.newBlob(Utilities.base64Decode(req.data), req.mime || 'application/octet-stream', prefix + safe);
   const file = courseFolder_(code, req.instructors).createFile(blob);
   const isImage = file.getMimeType().indexOf('image/') === 0;
