@@ -527,7 +527,11 @@
   // ---------- Router ----------
   async function route() {
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
-    const sem = SITE.semesters.find(s => s.id === parts[0]) ? parts[0] : defaultSemester();
+    // Old links keep working after a semester id is renamed (for example 2026-winter became 2027-winter)
+    const known = id => SITE.semesters.some(s => s.id === id);
+    const renamed = (SITE.semesterAliases || {})[parts[0]];
+    if (!known(parts[0]) && renamed && known(renamed)) parts[0] = renamed;
+    const sem = known(parts[0]) ? parts[0] : defaultSemester();
     const tab = parts[1] === "courses" ? "courses" : "table";
     const id = tab === "courses" ? parts[2] || null : null;
     const changedPage = state.semester !== sem || state.tab !== tab || state.courseId !== id;
