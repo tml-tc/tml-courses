@@ -282,7 +282,7 @@
   // ---------- Course Details index ----------
   function cardThumb(c) {
     const d = c.details || {};
-    const img = d.cover || (d.stories && d.stories[0] && d.stories[0].photos && d.stories[0].photos[0] && d.stories[0].photos[0].src);
+    const img = d.cover;   // only a chosen cover; class photos are not used on their own
     return img
       ? `<div class="thumb" style="background-image:url('${esc(img)}')"></div>`
       : `<div class="thumb placeholder">${esc(c.code)}</div>`;

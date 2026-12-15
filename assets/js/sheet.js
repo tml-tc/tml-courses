@@ -239,7 +239,10 @@
         const pics = myPhotos.filter(p => typeOf(p) !== "flyer" && typeOf(p) !== "cover")
           .map(p => ({ src: imageUrl(p["Image link"]), alt: clean(p["Note"]) || `Class photo from ${code}` }));
         const flyerRow = myPhotos.find(p => typeOf(p) === "flyer");
-        const explicitCover = page ? clean(page["Cover photo link (optional)"]) : "";
+        // The cover is only a photo someone chose: the one set with Edit this page, otherwise the newest
+        // cover- file from the Drive folder. Class photos are never picked as the cover on their own.
+        const coverRow = myPhotos.find(p => typeOf(p) === "cover");
+        const explicitCover = (page ? clean(page["Cover photo link (optional)"]) : "") || (coverRow ? clean(coverRow["Image link"]) : "");
 
         // what the on-page editor starts from (links exactly as stored in the sheet)
         course.edit = {
@@ -254,7 +257,7 @@
                               isPdf: !(/thumbnail\?/.test(clean(flyerRow["Image link"])) || /\.(png|jpe?g|webp|gif)$/i.test(clean(flyerRow["Image link"]))) } : null,
         };
 
-        if (!page && !pics.length && !flyerRow) return;
+        if (!page && !pics.length && !flyerRow && !explicitCover) return;
         const d = {};
         if (page) {
           if (clean(page["Tagline"])) d.tagline = clean(page["Tagline"]);
@@ -270,8 +273,7 @@
         if (storyTitle || storyText || pics.length) {
           d.stories = [{ title: storyTitle || "From the classroom", text: storyText, photos: pics }];
         }
-        const cover = explicitCover ? imageUrl(explicitCover) : (pics[0] && pics[0].src);
-        if (cover) d.cover = cover;
+        if (explicitCover) d.cover = imageUrl(explicitCover);
         if (flyerRow) {
           const link = clean(flyerRow["Image link"]);
           d.flyer = /thumbnail\?/.test(link) || /\.(png|jpe?g|webp|gif)$/i.test(link) ? { image: imageUrl(link) } : { pdf: link };

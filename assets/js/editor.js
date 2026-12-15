@@ -208,7 +208,7 @@
         <section class="edit-block edit-two">
           <div>
             <h2>Cover photo</h2>
-            <p class="muted">One photo at the top of the page. If empty, the first story photo is used.</p>
+            <p class="muted">One photo at the top of the page and on the course card. Only the photo you choose here is used. If empty, the page has no cover photo.</p>
             <div class="dropzone single" id="dzCover" tabindex="0" role="button" aria-label="Choose a cover photo">
               <input type="file" accept="image/*" hidden>
               <div class="single-preview" id="coverPreview"></div>
@@ -360,7 +360,7 @@
       if (highlights.length) d.highlights = highlights;
       const storyTitle = val("#edStoryTitle"), storyText = val("#edStoryText");
       if (storyTitle || storyText || photos.length) d.stories = [{ title: storyTitle || "From the classroom", text: storyText, photos }];
-      const cover = st.coverNew ? st.coverNew.url : st.cover ? st.cover.src : (photos[0] && photos[0].src);
+      const cover = st.coverNew ? st.coverNew.url : st.cover ? st.cover.src : "";
       if (cover) d.cover = cover;
       const f = st.flyerNew || st.flyer;
       if (f) {
