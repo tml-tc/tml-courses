@@ -24,7 +24,7 @@ const CONFIG = {
   SYLLABI_FOLDER_ID: '',
   // Any syllabus PDF inside a semester folder. Used only to find the Syllabi folder.
   KNOWN_SYLLABUS_FILE_ID: '1Va6D8ug1IxNun_jaw-crQR00Qfwehga6',
-  SITE_URL: 'https://jooeunshim.github.io/tml-courses/',   // update after moving the site to a TML account
+  SITE_URL: 'https://tml-tc.github.io/tml-courses/',   // the site's address (GitHub organization tml-tc)
   NEW_PHOTOS_VISIBLE: true,   // photos found in the shared folder show on the site unless unticked
   SYNC_HOUR: 5,               // nightly sync time (hour, spreadsheet time zone)
   SKIP_TABS: ['README', 'Form responses', 'History'],

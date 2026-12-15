@@ -2,6 +2,8 @@
 
 A small website for promoting MSTU courses in the Technology, Media and Learning (TML) program at Teachers College, Columbia University. It runs on GitHub Pages with plain HTML, CSS, and JavaScript. There is no build step.
 
+The site is at https://tml-tc.github.io/tml-courses/. The repository belongs to the TML GitHub organization (tml-tc), and every owner of that organization can change it. The old address, jooeunshim.github.io/tml-courses, forwards here from a small repository in the jooeunshim account.
+
 ## Where the content comes from
 
 The site reads the **TML Course Site Data** Google Sheet through a small Apps Script web app (`dataUrl` in `data/site.js`). Semesters, course tables, course pages, photos, and syllabi are all managed in that sheet, so nobody needs to touch this repository for routine updates:
