@@ -78,7 +78,8 @@
     if (!raw || raw.toUpperCase().startsWith("TBA")) return { days: [], time: "TBA", label: "TBA", note };
     const m = raw.match(/^([MTWRFSU]+)\s+(.+)/);
     if (!m) {
-      const lines = original.split("\n").map(l => clean(l)).filter(Boolean);
+      // the note in parentheses shows on its own line, so it is left out here
+      const lines = original.replace(/\([^)]*\)/g, "").split("\n").map(l => clean(l)).filter(Boolean);
       return { days: [], time: raw, label: lines.join("\n"), note };
     }
     const days = m[1].split("").map(d => DAY_NAMES[d] || d);
