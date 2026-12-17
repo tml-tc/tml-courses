@@ -53,6 +53,12 @@
     // session lists in the Dates cell ("Summer A: ...; Summer B: ...") read as "Summer A: ... · Summer B: ..."
     return ((s && s.dates) || "").replace(/\s*[;|]\s*/g, " · ");
   }
+  // A note for the whole semester, from the Note column of the Semesters tab (for example, a tentative schedule)
+  function semesterNote(id) {
+    const s = SITE.semesters.find(x => x.id === id);
+    const note = (s && s.note) || "";
+    return note ? `<p class="sem-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>${esc(note)}</span></p>` : "";
+  }
   function eyebrow(id) {
     return esc(semesterLabel(id)) + (semesterDates(id) ? ` · ${esc(semesterDates(id))}` : "");
   }
@@ -203,6 +209,7 @@
         <div class="eyebrow">${eyebrow(state.semester)}</div>
         <h1>Course Table</h1>
         <p class="lede">All MSTU courses offered this semester. Select a course to see its description, highlights, student stories, and syllabus when available.</p>
+        ${semesterNote(state.semester)}
       </div>
       <div class="toolbar">
         <label class="search">
@@ -299,6 +306,7 @@
         <div class="eyebrow">${eyebrow(state.semester)}</div>
         <h1>Course Details</h1>
         <p class="lede">Course pages with highlights, student stories, flyers, and syllabi. Every course also has a basic page with its catalog description.</p>
+        ${semesterNote(state.semester)}
       </div>
       ${featured.length ? `
         <div class="group-title">Course pages</div>
@@ -402,6 +410,7 @@
           <div class="eyebrow">${esc(c.code)} · ${esc(sectionText(c))}</div>
           <h1>${esc(c.title)}</h1>
           ${d.tagline ? `<p class="tagline">${esc(d.tagline)}</p>` : ""}
+          ${semesterNote(state.semester)}
           <dl class="facts">
             ${facts.map(([k, v]) => `<div class="fact"><dt>${k}</dt><dd>${v}</dd></div>`).join("")}
           </dl>

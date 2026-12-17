@@ -134,7 +134,7 @@
     const semesters = toObjects(tabs["Semesters"])
       .filter(r => clean(r["Semester id"]) && String(r["Show"]).toUpperCase() !== "FALSE")
       .map(r => ({ id: clean(r["Semester id"]), label: clean(r["Label"]) || clean(r["Semester id"]),
-                   dates: clean(r["Dates"]), tab: clean(r["Course tab"]) || clean(r["Semester id"]),
+                   dates: clean(r["Dates"]), note: clean(r["Note"]), tab: clean(r["Course tab"]) || clean(r["Semester id"]),
                    isDefault: isTrue(r["Default"]) }));
     if (!semesters.length) throw new Error("The Semesters tab is empty");
 
@@ -311,7 +311,7 @@
   function apply(data) {
     const site = window.MSTU.site;
     const out = build(data, site);
-    site.semesters = out.semesters.map(s => ({ id: s.id, label: s.label, dates: s.dates }));
+    site.semesters = out.semesters.map(s => ({ id: s.id, label: s.label, dates: s.dates, note: s.note }));
     const def = out.semesters.find(s => s.isDefault);
     site.defaultSemester = def ? def.id : out.semesters[out.semesters.length - 1].id;
     if (data.updated) {

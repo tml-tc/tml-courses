@@ -477,6 +477,7 @@ function writeReadme_() {
     '# New semester',
     'TML site > Add a semester copies the same term from last year. Update the rows that changed, then tick Show in the Semesters tab.',
     'Tick Default for the one semester the site should open on.',
+    'Note column (optional): a line shown on every page of that semester, for example: Tentative schedule based on Summer 2026.',
     '',
     '# Syllabi',
     'Linked automatically every night from the Syllabi folder (Syllabi > AY 26-27 > Fall 2026). Name files like F26_MSTU 4083.001.pdf.',

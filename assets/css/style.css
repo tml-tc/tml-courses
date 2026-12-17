@@ -526,6 +526,16 @@ a.flag:hover { background: var(--blue); color: #fff; }
 .flyer img { border-radius: 0; }
 .note { background: var(--cream-2); border-color: #e8dfb5; border-radius: 0; }
 
+/* semester note (Note column of the Semesters tab) */
+.sem-note {
+  display: flex; gap: 8px; align-items: flex-start; width: fit-content; max-width: 84ch;
+  margin: 14px 0 0; padding: 9px 14px 9px 11px; background: #fff;
+  border: 1px solid #e8dfb5; border-left: 4px solid var(--gold);
+  color: var(--navy); font-size: 14.5px; font-weight: 500; line-height: 1.45;
+}
+.sem-note svg { flex: none; width: 18px; height: 18px; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.hero .sem-note { margin: 4px 0 14px; }
+
 /* editing screens */
 .edit-block, .edit-dialog-box { border-radius: 0; }
 .edit-block { border-top: 3px solid var(--navy); }
