@@ -429,7 +429,8 @@ h3 { font-size: 20px; line-height: 1.2; }
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   font-family: var(--sans);
 }
-.brand-mark { border-radius: 0; color: var(--navy); }
+.brand-mark { border-radius: 0; color: var(--navy); padding: 4px 3px; }
+.brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 .brand-sub { color: #b9bfdc; }
 .brand-sub a { color: #fff; border-bottom-color: var(--gold); }
