@@ -141,7 +141,23 @@
     const catalogs = {};
     const details = {};
 
+    // A semester's Dates cell can name its sessions, for example
+    //   Summer A: May 20 to Jun 30, 2027; Summer B: Jul 6 to Aug 16, 2027
+    // A course whose Days & Time names one session (Summer A) shows that session's dates.
+    const sessionsOf = text => clean(text).split(/\s*[;|]\s*/)
+      .map(part => part.match(/^([^:]{1,40}?)\s*:\s*(.+)$/))
+      .filter(Boolean)
+      .map(m => ({ name: m[1].trim(), dates: m[2].trim() }));
+    const sessionDates = (sessions, when) => {
+      const text = clean(when);
+      if (!sessions.length || /\band\b|&/i.test(text)) return "";
+      const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const hits = sessions.filter(x => new RegExp(`(^|[^A-Za-z])${esc(x.name)}([^A-Za-z]|$)`, "i").test(text));
+      return hits.length === 1 ? hits[0].dates : "";
+    };
+
     semesters.forEach(sem => {
+      const sessions = sessionsOf(sem.dates);
       const rows = toObjects(tabs[sem.tab]).filter(r => clean(r["Course Code"]));
       const visible = rows.filter(r => {
         const hide = clean(r["Hide (type x)"] || r["Hide"]);
@@ -206,6 +222,7 @@
           instructors,
           credits: clean(r["Credits"]),
           schedule: parseSchedule(r["Days & Time"]),
+          dates: sessionDates(sessions, r["Days & Time"]),
           format: normalizeFormat(r["Format"]),
           formatLabel: clean(r["Format"]).replace(/\n/g, " "),
           location,

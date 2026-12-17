@@ -50,7 +50,8 @@
   }
   function semesterDates(id) {
     const s = SITE.semesters.find(x => x.id === id);
-    return (s && s.dates) || "";
+    // session lists in the Dates cell ("Summer A: ...; Summer B: ...") read as "Summer A: ... · Summer B: ..."
+    return ((s && s.dates) || "").replace(/\s*[;|]\s*/g, " · ");
   }
   function eyebrow(id) {
     return esc(semesterLabel(id)) + (semesterDates(id) ? ` · ${esc(semesterDates(id))}` : "");
@@ -381,7 +382,7 @@
       ["Instructor", instructorHtml, true],
       ["Credits", esc(c.credits)],
       ["Day & Time", esc(c.schedule.label).replace(/\n/g, "<br>") + (c.schedule.note ? ` <span class="muted">(${esc(c.schedule.note)})</span>` : "")],
-      d.dates || semesterDates(state.semester) ? ["Dates", esc(d.dates || semesterDates(state.semester))] : null,
+      d.dates || c.dates || semesterDates(state.semester) ? ["Dates", esc(d.dates || c.dates || semesterDates(state.semester))] : null,
       ["Format", esc(c.formatLabel || c.format)],
       ["Location", esc(c.location)],
       c.sections.length > 1 ? ["Sections", esc(c.sections.join(", "))] : null
