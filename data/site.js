@@ -16,10 +16,10 @@ window.MSTU = {
     programUrl: "https://www.tc.columbia.edu/mathematics-science-and-technology/technology-media-and-learning/",
     // Links shown at the bottom of the sidebar
     links: [
-      { label: "TML program website", url: "https://www.tc.columbia.edu/mathematics-science-and-technology/technology-media-and-learning/" },
-      { label: "TML course listing", url: "https://www.tc.columbia.edu/mathematics-science-and-technology/technology-media-and-learning/our-courses/" },
+      { label: "TML Program Website", url: "https://www.tc.columbia.edu/mathematics-science-and-technology/technology-media-and-learning/" },
+      { label: "TML Course Listing", url: "https://www.tc.columbia.edu/mathematics-science-and-technology/technology-media-and-learning/our-courses/" },
       { label: "TML Instagram", url: "https://www.instagram.com/tc__tml/" },
-      { label: "TC course catalog", url: "https://www.tc.columbia.edu/academics/courses/" }
+      { label: "TC Course Catalog", url: "https://www.tc.columbia.edu/academics/courses/" }
     ],
     // dates: shown on every course page of that semester unless the course sets its own
     semesters: [
